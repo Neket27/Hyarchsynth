@@ -1,0 +1,266 @@
+databaseChangeLog:
+
+  # ============================================
+  # REQUIREMENTS TABLE
+  # ============================================
+  - changeSet:
+      id: 1-create-requirements-table
+      author: dev
+      changes:
+        - createTable:
+            tableName: requirements
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: title
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: description
+                  type: TEXT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: type
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    checkConstraint: "type IN ('FUNCTIONAL','NON_FUNCTIONAL')"
+
+              - column:
+                  name: category
+                  type: VARCHAR(100)
+
+              - column:
+                  name: priority
+                  type: INTEGER
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+                    checkConstraint: "priority >= 0 AND priority <= 5"
+
+              - column:
+                  name: status
+                  type: VARCHAR(50)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+                    checkConstraint: "status IN ('ACTIVE','ARCHIVED','DELETED')"
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+
+              - column:
+                  name: created_by
+                  type: VARCHAR(100)
+
+              - column:
+                  name: version
+                  type: INTEGER
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            tableName: requirements
+            indexName: idx_requirements_type
+            columns:
+              - column:
+                  name: type
+
+        - createIndex:
+            tableName: requirements
+            indexName: idx_requirements_priority
+            columns:
+              - column:
+                  name: priority
+
+        - createIndex:
+            tableName: requirements
+            indexName: idx_requirements_status
+            columns:
+              - column:
+                  name: status
+
+        - createIndex:
+            tableName: requirements
+            indexName: idx_requirements_category
+            columns:
+              - column:
+                  name: category
+
+        - createIndex:
+            tableName: requirements
+            indexName: idx_requirements_created_at
+            columns:
+              - column:
+                  name: created_at
+                  descending: true
+
+
+  # ============================================
+  # REQUIREMENT RELATIONS TABLE
+  # ============================================
+  - changeSet:
+      id: 2-create-requirement-relations-table
+      author: dev
+      changes:
+        - createTable:
+            tableName: requirement_relations
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: source_requirement_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: target_requirement_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: relation_type
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    checkConstraint: "relation_type IN ('DEPENDS_ON','CONFLICTS','REFINES','DUPLICATES')"
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+
+        - addForeignKeyConstraint:
+            constraintName: fk_rel_source
+            baseTableName: requirement_relations
+            baseColumnNames: source_requirement_id
+            referencedTableName: requirements
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        - addForeignKeyConstraint:
+            constraintName: fk_rel_target
+            baseTableName: requirement_relations
+            baseColumnNames: target_requirement_id
+            referencedTableName: requirements
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        - addUniqueConstraint:
+            tableName: requirement_relations
+            columnNames: source_requirement_id,target_requirement_id,relation_type
+            constraintName: unique_relation
+
+        - createIndex:
+            tableName: requirement_relations
+            indexName: idx_relations_source
+            columns:
+              - column:
+                  name: source_requirement_id
+
+        - createIndex:
+            tableName: requirement_relations
+            indexName: idx_relations_target
+            columns:
+              - column:
+                  name: target_requirement_id
+
+
+  # ============================================
+  # AUDIT LOG TABLE
+  # ============================================
+  - changeSet:
+      id: 3-create-requirement-audit-log
+      author: dev
+      changes:
+        - createTable:
+            tableName: requirement_audit_log
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: requirement_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: action
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: old_value
+                  type: JSONB
+
+              - column:
+                  name: new_value
+                  type: JSONB
+
+              - column:
+                  name: changed_by
+                  type: VARCHAR(100)
+
+              - column:
+                  name: changed_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+
+        - addForeignKeyConstraint:
+            constraintName: fk_audit_requirement
+            baseTableName: requirement_audit_log
+            baseColumnNames: requirement_id
+            referencedTableName: requirements
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        - createIndex:
+            tableName: requirement_audit_log
+            indexName: idx_audit_requirement
+            columns:
+              - column:
+                  name: requirement_id
+
+        - createIndex:
+            tableName: requirement_audit_log
+            indexName: idx_audit_changed_at
+            columns:
+              - column:
+                  name: changed_at
+                  descending: true
+
+

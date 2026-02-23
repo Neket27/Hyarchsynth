@@ -1,0 +1,5 @@
+
+Исправьте db.changelog-master.yaml:
+databaseChangeLog:
+  - include:
+      file: classpath:/db/changelog/db.changelog-1.yaml

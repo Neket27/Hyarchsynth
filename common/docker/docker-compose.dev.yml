@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  requirement-service:
+    build:
+      context: ../services/requirement
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8080"
+      - "5005:5005"  # Debug port
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - DB_HOST=host.docker.internal
+      - DB_PORT=5432
+      - DB_NAME=hyarchsynth
+      - DB_USER=hyarchsynth
+      - DB_PASSWORD=hyarchsynth_secret
+      - KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9092
+      - LOG_LEVEL=DEBUG
+      - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - hyarchsynth-network

@@ -1,0 +1,6 @@
+logging:
+  level:
+    root: INFO
+    com.hyarchsynth: INFO
+  file:
+    name: /var/log/requirement-service/application.log
