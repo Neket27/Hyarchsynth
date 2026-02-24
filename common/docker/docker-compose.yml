@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # ============================================
   # REVERSE PROXY
@@ -29,46 +27,77 @@ services:
   # ============================================
   # REQUIREMENT SERVICE (JAVA)
   # ============================================
+#  requirement-service:
+#    build:
+#      context: ../services/requirement
+#      dockerfile: Dockerfile
+#      args:
+#        - JAVA_VERSION=25
+#    container_name: hyarchsynth-requirement
+#    ports:
+#      - "8081:8080"
+#    environment:
+#      - SPRING_PROFILES_ACTIVE=docker
+#      - DB_HOST=postgres_hyarchsynth
+#      - DB_PORT=5432
+#      - DB_NAME=hyarchsynth
+#      - DB_USER=hyarchsynth
+#      - DB_PASSWORD=hyarchsynth_secret
+#      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+#      - LOG_LEVEL=INFO
+#    depends_on:
+#      postgres:
+#        condition: service_healthy
+#      kafka:
+#        condition: service_healthy
+#    networks:
+#      - hyarchsynth-network
+#    restart: unless-stopped
+#    healthcheck:
+#      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+#      interval: 30s
+#      timeout: 10s
+#      retries: 3
+#      start_period: 60s
+#    deploy:
+#      resources:
+#        limits:
+#          cpus: '1.0'
+#          memory: 1G
+#        reservations:
+#          cpus: '0.5'
+#          memory: 512M
+
+
   requirement-service:
     build:
-      context: ../services/requirement
+      context: /home/neket/dev/IdeaProjects/hyarchsynth/Hyarchsynth/Requirement
       dockerfile: Dockerfile
-      args:
-        - JAVA_VERSION=25
-    container_name: hyarchsynth-requirement
     ports:
       - "8081:8080"
+      - "5005:5005"  # Debug port
     environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      - DB_HOST=postgres
+      - SPRING_PROFILES_ACTIVE=dev
+      #      - DB_HOST=host.docker.internal
+      - DB_HOST=hyarchsynth-postgres
       - DB_PORT=5432
       - DB_NAME=hyarchsynth
       - DB_USER=hyarchsynth
       - DB_PASSWORD=hyarchsynth_secret
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-      - LOG_LEVEL=INFO
+      - LOG_LEVEL=DEBUG
+      - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+
     depends_on:
       postgres:
         condition: service_healthy
       kafka:
         condition: service_healthy
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - hyarchsynth-network
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 1G
-        reservations:
-          cpus: '0.5'
-          memory: 512M
 
   # ============================================
   # DATABASE - POSTGRESQL

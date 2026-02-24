@@ -1,16 +1,15 @@
-version: '3.8'
-
 services:
   requirement-service:
     build:
-      context: ../services/requirement
+      context: /home/neket/dev/IdeaProjects/hyarchsynth/Hyarchsynth/Requirement
       dockerfile: Dockerfile
     ports:
       - "8081:8080"
       - "5005:5005"  # Debug port
     environment:
       - SPRING_PROFILES_ACTIVE=dev
-      - DB_HOST=host.docker.internal
+#      - DB_HOST=host.docker.internal
+      - DB_HOST=postgres
       - DB_PORT=5432
       - DB_NAME=hyarchsynth
       - DB_USER=hyarchsynth
@@ -22,3 +21,11 @@ services:
       - "host.docker.internal:host-gateway"
     networks:
       - hyarchsynth-network
+
+#Я
+networks:
+  hyarchsynth-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

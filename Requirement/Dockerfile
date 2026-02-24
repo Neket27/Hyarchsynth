@@ -1,7 +1,7 @@
 # ============================================
 # BUILD STAGE
 # ============================================
-FROM maven:3.9-eclipse-temurin-25 AS builder
+FROM maven:4.0.0-rc-4-amazoncorretto-25-debian AS builder
 
 WORKDIR /build
 
@@ -18,7 +18,7 @@ RUN mvn clean package -DskipTests -B
 # ============================================
 # RUNTIME STAGE
 # ============================================
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:25-alpine
 
 WORKDIR /app
 
