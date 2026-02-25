@@ -26,6 +26,9 @@ WORKDIR /app
 RUN addgroup -g 1001 -S appgroup && \
     adduser -u 1001 -S appuser -G appgroup
 
+# Устанавливаем curl для health checks
+RUN apk add --no-cache curl
+
 # Копируем jar из builder
 COPY --from=builder /build/target/*.jar app.jar
 
